@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: frontend 
+spec:
+    replicas: {{ .Values.replicaCount }}
+    selector:
+        matchLabels: 
+            app: frontend
+    template:
+        metadata:
+            labels:
+                app: frontend
+        spec:
+            containers:
+                - name: frontend 
+                  iamge: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+                  imagePullPolicy: {{ .Values.imagePullPolicy }}        
+                  ports: 
+                    - containerPort: {{ .Values.service.targetPort }}
+                  env:
+                    - name: DB_USERNAME 
+                      value: {{ .Values.env.DB_USERNAME | quote }}
+                    - name: DB_PASSWORD
+                      valueFrom:
+                        secrerKeyRef:
+                            name: db-secret
+                            key: password
+                    - name: DB_HOST
+                      value: {{ .Values.env.DB_HOST | quote }}            
+                    - name: DB_NAME 
+                      value: {{ .Values,env.DB_NAME | quote }}
+                      
